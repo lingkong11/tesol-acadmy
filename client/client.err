@@ -1,0 +1,2 @@
+[2m14:45:25[22m [31m[1m[vite][22m[39m Pre-transform error: Failed to resolve import "@/stores/auth" from "src/components/AuthModal.vue". Does the file exist?
+[2m14:45:25[22m [31m[1m[vite][22m[39m Pre-transform error: Failed to resolve import "@/stores/auth" from "src/components/NavBar.vue". Does the file exist?

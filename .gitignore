@@ -1,19 +1,5 @@
-﻿# Dependencies
-node_modules/
-
-# Build outputs
+﻿node_modules/
+*.log
+.env
 dist/
 
-# Logs
-*.log
-
-# Environment
-.env
-
-# IDE
-.idea/
-.vscode/
-
-# OS
-.DS_Store
-Thumbs.db
