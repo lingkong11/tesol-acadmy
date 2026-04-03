@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 用户表
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  phone        String?  @unique
+  password     String
+  nickname     String?
+  avatar       String?
+  userType     UserType @default(FREE)
+  direction    String?  // children | business
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders       Order[]
+  progresses   Progress[]
+  notes        Note[]
+}
+
+enum UserType {
+  FREE
+  PREMIUM
+  VIP
+}
+
+// 课程表
+model Course {
+  id            String      @id @default(uuid())
+  title         String
+  description   String?
+  direction     String      // children | business
+  coverImage    String?
+  price         Float
+  oldPrice      Float?
+  chapterCount Int
+  students      Int         @default(0)
+  rating        Float       @default(5.0)
+  tag           String?
+  isFree        Boolean     @default(false)
+  status        CourseStatus @default(DRAFT)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  chapters      Chapter[]
+  orders        Order[]
+  questions     Question[]
+  progresses    Progress[]
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// 章节表
+model Chapter {
+  id          String    @id @default(uuid())
+  courseId    String
+  title       String
+  sortOrder   Int
+  isFree      Boolean   @default(false)
+  totalTime   Int?      // 总时长（秒）
+  createdAt   DateTime  @default(now())
+
+  course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+  progresses  Progress[]
+}
+
+model Lesson {
+  id          String    @id @default(uuid())
+  chapterId   String
+  title       String
+  sortOrder   Int
+  duration    Int?      // 时长（秒）
+  videoUrl    String?
+  isFree      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  chapter     Chapter   @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  progresses  Progress[]
+}
+
+// 订单表
+model Order {
+  id            String      @id @default(uuid())
+  userId        String
+  courseId      String
+  amount        Float
+  status        OrderStatus @default(PENDING)
+  paymentMethod String?
+  paidAt        DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course        Course      @relation(fields: [courseId], references: [id])
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  REFUNDED
+}
+
+// 学习进度表
+model Progress {
+  id              String    @id @default(uuid())
+  userId          String
+  courseId        String?
+  chapterId       String?
+  lessonId        String?
+  status          ProgressStatus @default(NOT_STARTED)
+  watchedSeconds  Int       @default(0)
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([userId, lessonId], name: "Progress_userId_lessonId")
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course  Course?   @relation(fields: [courseId], references: [id])
+  chapter Chapter?  @relation(fields: [chapterId], references: [id])
+  lesson  Lesson?   @relation(fields: [lessonId], references: [id])
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+// 题库表
+model Question {
+  id          String      @id @default(uuid())
+  courseId    String
+  chapterId   String?
+  type        QuestionType // choice | true_false | essay
+  question    String
+  options     Json?       // 选择题选项
+  answer      String
+  explanation String?
+  difficulty  Int         @default(1) // 1-5
+  createdAt   DateTime    @default(now())
+
+  course      Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+enum QuestionType {
+  CHOICE
+  TRUE_FALSE
+  ESSAY
+}
+
+// 学习笔记表
+model Note {
+  id          String    @id @default(uuid())
+  userId      String
+  courseId    String?
+  lessonId    String?
+  content     String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// 验证码表
+model VerificationCode {
+  id          String    @id @default(uuid())
+  email       String
+  code        String
+  type        String    // register | reset
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+}
