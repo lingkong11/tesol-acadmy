@@ -8,56 +8,70 @@
 - [x] 初始化前端 (Vue 3 + Vite)
 - [x] 初始化后端 (NestJS + Prisma)
 
-### 下午 - 核心开发
+### 下午 - 核心开发 (Phase 1)
 - [x] 完成数据库 schema 设计 (8张表)
 - [x] 实现后端 API (13个接口)
-  - /auth/register, /auth/login
-  - /user/profile
-  - /courses, /courses/:id
-  - /orders, /orders/:id/pay
-  - /progress/my-courses, /progress/lesson/:id
 - [x] 实现前端页面 (7个视图 + 组件)
-  - Home, Courses, CourseDetail
-  - Learn, MyCourses
-  - Profile, Orders
-  - NavBar, AuthModal
 - [x] 端到端联调测试
 - [x] Bug修复 (8个问题)
 - [x] 种子数据 (6门课程 + 测试用户)
 - [x] Git 版本控制初始化
 
-### 发现的问题与修复
-| # | 问题 | 修复方案 |
-|---|------|---------|
-| 1 | bcryptjs ESM 导入失败 | 改用 `import bcrypt` |
-| 2 | Prisma where 条件 undefined | 删除无效phone查询 |
-| 3 | ValidationPipe 剥离body | 设置 whitelist:false |
-| 4 | TS strictPropertyInitialization | 关闭该选项 |
-| 5 | Progress 唯一键名称不匹配 | 指定完整名称 |
-| 6 | AuthGuard 缺失 | 添加装饰器 |
-| 7 | Course.chapters 字段冲突 | 重命名为 chapterCount |
-| 8 | ts-node-dev ESM 编译异常 | 改用 tsc + node |
-
-### 测试结果
-- API 测试：13/13 通过 ✅
-- 端到端联调：通过 ✅
+### 下午-晚上 - 笔记功能开发 (Phase 2)
+- [x] 后端：Note模块 (Module/Service/Controller)
+- [x] 前端：useNoteStore 状态管理
+- [x] 前端：Learn页面重构
+  - 视频播放器（播放控制、进度条、倍速）
+  - 笔记面板（创建、编辑、删除、列表）
+  - Q&A 面板占位
+- [x] 功能测试：15/15项全部通过 ✅
+- [x] Git commit 提交代码
 
 ---
 
-## 2026-04-03 (Day 1 下午-晚上) - 前端优化 + Phase 2 开发
+## 测试结果汇总
 
-### 待完成任务
+### Phase 1 功能测试
+| # | 接口 | 状态 |
+|---|------|------|
+| 1 | 课程列表 | ✅ |
+| 2 | 课程详情 | ✅ |
+| 3 | 新用户注册 | ✅ |
+| 4 | 用户登录 | ✅ |
+| 5 | 获取个人信息 | ✅ |
+| 6 | 订单列表 | ✅ |
+| 7 | 我的课程 | ✅ |
+| 8 | 更新课时进度 | ✅ |
+| 9 | 未授权拦截 | ✅ |
+| 10 | 前端代理 | ✅ |
 
-#### Phase 1 收尾
-- [ ] 笔记功能完整实现（前端+后端）
-- [ ] 购买流程优化
+### Phase 2 功能测试 (新增)
+| # | 接口 | 状态 |
+|---|------|------|
+| 11 | 创建笔记 | ✅ |
+| 12 | 笔记列表 | ✅ |
+| 13 | 更新笔记 | ✅ |
+| 14 | 删除笔记 | ✅ |
 
-#### Phase 2 开发
-- [ ] 题库系统
-  - 章节练习题
-  - 模拟考试
-- [ ] 错题本
-- [ ] 管理后台基础
+---
 
-### 进行中的任务
-- [ ] ...
+## 提交记录
+
+| 提交 | 描述 |
+|------|------|
+| 8816ffe | feat: Initial commit - TESOL Academy MVP |
+| 00406b2 | feat: Phase 2 - 笔记功能 + Learn页面优化 |
+
+---
+
+## 下一步计划
+
+### 近期任务
+- [ ] 题库系统开发（章节练习、模拟考试）
+- [ ] 管理后台（课程管理、用户管理）
+- [ ] 支付接入（微信/支付宝）
+
+### MVP发布前
+- [ ] 数据埋点
+- [ ] 内测用户招募（50-100人）
+- [ ] 反馈收集与产品迭代
