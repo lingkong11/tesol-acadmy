@@ -136,3 +136,31 @@ export const useNoteStore = defineStore('note', () => {
 
   return { notes, fetchNotes, createNote, updateNote, deleteNote }
 })
+
+export const useQuestionStore = defineStore('question', () => {
+  const questions = ref<any[]>([])
+  const currentQuestion = ref<any>(null)
+  const result = ref<any>(null)
+
+  async function fetchQuestions(courseId: string, chapterId?: string) {
+    const params: any = {}
+    if (chapterId) params.chapterId = chapterId
+    const res = await api.get(`/questions/course/${courseId}`, { params })
+    questions.value = res.data
+    return res.data
+  }
+
+  async function submitAnswer(questionId: string, userAnswer: string) {
+    const res = await api.post(`/questions/submit/${questionId}`, { userAnswer })
+    result.value = res.data
+    return res.data
+  }
+
+  async function getRandomQuestions(courseId: string, count: number = 10) {
+    const res = await api.get(`/questions/random/${courseId}`, { params: { count } })
+    questions.value = res.data
+    return res.data
+  }
+
+  return { questions, currentQuestion, result, fetchQuestions, submitAnswer, getRandomQuestions }
+})

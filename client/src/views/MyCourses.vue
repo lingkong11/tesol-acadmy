@@ -11,9 +11,9 @@
 
       <!-- 有数据 -->
       <div class="my-list" v-if="courses.length">
-        <div class="my-card" v-for="c in courses" :key="c.id" @click="router.push(`/learn/${c.id}`)">
-          <div class="my-cover" :class="'c' + ((c.id.charCodeAt(0) % 3) + 1)">{{ c.direction === 'children' ? '🧒' : '💼' }}</div>
-          <div class="my-body">
+        <div class="my-card" v-for="c in courses" :key="c.id">
+          <div class="my-cover" :class="'c' + ((c.id.charCodeAt(0) % 3) + 1)" @click="router.push(`/learn/${c.id}`)">{{ c.direction === 'children' ? '🧒' : '💼' }}</div>
+          <div class="my-body" @click="router.push(`/learn/${c.id}`)">
             <h3>{{ c.title }}</h3>
             <div class="last">学习进度：{{ c.progress }}%</div>
             <div class="pbar-sm"><div class="pfill-sm" :style="{width: c.progress + '%'}"></div></div>
@@ -23,35 +23,38 @@
             </div>
           </div>
           <div class="my-act">
-            <button class="btn btn-p">继续学习</button>
+            <button class="btn btn-p" @click="router.push(`/learn/${c.id}`)">继续学习</button>
+            <button class="btn btn-o" @click="router.push(`/quiz/${c.id}?title=${encodeURIComponent(c.title)}`)">📝 章节练习</button>
           </div>
         </div>
       </div>
 
       <!-- Mock -->
       <div class="my-list" v-else>
-        <div class="my-card" @click="router.push('/learn/mock1')">
-          <div class="my-cover c1">🧒</div>
-          <div class="my-body">
+        <div class="my-card">
+          <div class="my-cover c1" @click="router.push('/learn/mock1')">🧒</div>
+          <div class="my-body" @click="router.push('/learn/mock1')">
             <h3>少儿英语全程班</h3>
             <div class="last">上次学习：1.2 第二语言习得理论 (23:45)</div>
             <div class="pbar-sm"><div class="pfill-sm" style="width:68%"></div></div>
             <div class="pbar-sm-info"><span>进度 68%</span><span>54/80课时</span></div>
           </div>
           <div class="my-act">
-            <button class="btn btn-p">继续学习</button>
+            <button class="btn btn-p" @click="router.push('/learn/mock1')">继续学习</button>
+            <button class="btn btn-o" @click="router.push('/quiz/course-children-full?title=少儿英语全程班')">📝 章节练习</button>
           </div>
         </div>
-        <div class="my-card" @click="router.push('/learn/mock2')">
-          <div class="my-cover c2">💼</div>
-          <div class="my-body">
+        <div class="my-card">
+          <div class="my-cover c2" @click="router.push('/learn/mock2')">💼</div>
+          <div class="my-body" @click="router.push('/learn/mock2')">
             <h3>商务英语全程班</h3>
             <div class="last">上次学习：2.1 商务邮件写作 (05:30)</div>
             <div class="pbar-sm"><div class="pfill-sm" style="width:35%"></div></div>
             <div class="pbar-sm-info"><span>进度 35%</span><span>26/75课时</span></div>
           </div>
           <div class="my-act">
-            <button class="btn btn-p">继续学习</button>
+            <button class="btn btn-p" @click="router.push('/learn/mock2')">继续学习</button>
+            <button class="btn btn-o" @click="router.push('/quiz/course-business-full?title=商务英语全程班')">📝 章节练习</button>
           </div>
         </div>
       </div>
@@ -62,8 +65,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useProgressStore } from '@/stores/course'
-import { useAuthStore } from '@/stores/auth'
+import { useProgressStore, useAuthStore } from '@/stores/index'
 
 const router = useRouter()
 const progressStore = useProgressStore()
@@ -105,4 +107,6 @@ onMounted(async () => {
 .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 22px; font-size: 14px; font-weight: 600; border-radius: 10px; transition: all .3s; white-space: nowrap; cursor: pointer; border: none; }
 .btn-p { background: linear-gradient(135deg, #1E3A5F, #2D5A8A); color: #fff; box-shadow: 0 3px 12px rgba(30,58,95,.35); }
 .btn-p:hover { transform: translateY(-1px); }
+.btn-o { border: 2px solid #E2E8F0; color: #4A5568; background: #fff; margin-top: 8px; font-size: 13px; padding: 8px 16px; }
+.btn-o:hover { border-color: #1E3A5F; color: #1E3A5F; }
 </style>

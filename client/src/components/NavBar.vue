@@ -29,8 +29,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-import { useCourseStore } from '@/stores/course'
+import { useAuthStore, useCourseStore } from '@/stores/index'
 
 const route = useRoute()
 const auth = useAuthStore()

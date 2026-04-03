@@ -29,6 +29,11 @@ const router = createRouter({
       component: () => import('@/views/MyCourses.vue')
     },
     {
+      path: '/practice/:courseId',
+      name: 'Practice',
+      component: () => import('@/views/Practice.vue')
+    },
+    {
       path: '/profile',
       name: 'Profile',
       component: () => import('@/views/Profile.vue')
@@ -37,6 +42,11 @@ const router = createRouter({
       path: '/orders',
       name: 'Orders',
       component: () => import('@/views/Orders.vue')
+    },
+    {
+      path: '/quiz/:courseId',
+      name: 'Quiz',
+      component: () => import('@/views/Quiz.vue')
     }
   ]
 })

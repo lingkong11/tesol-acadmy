@@ -109,7 +109,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@/stores/index'
 
 const auth = useAuthStore()
 
