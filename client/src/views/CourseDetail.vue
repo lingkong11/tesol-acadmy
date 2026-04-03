@@ -22,7 +22,14 @@
               <button class="btn btn-a btn-block btn-lg" :disabled="loading" @click="handleBuy">
                 {{ loading ? '处理中...' : '立即购买' }}
               </button>
-              <button class="btn btn-o btn-block">免费试学</button>
+              <div class="study-btns">
+                <button class="btn btn-p btn-sm" @click="router.push(`/practice/${course?.id}`)">
+                  📝 章节练习
+                </button>
+                <button class="btn btn-o btn-sm" @click="router.push(`/quiz/${course?.id}?mode=exam`)">
+                  📋 模拟考试
+                </button>
+              </div>
             </div>
             <div class="crs-include">
               <h4>课程包含</h4>
@@ -244,4 +251,6 @@ onMounted(async () => {
 .btn-o { border: 1.5px solid #E2E8F0; color: #4A5568; background: #fff; }
 .btn-block { width: 100%; }
 .btn-lg { padding: 14px 30px; font-size: 16px; }
+.study-btns { display: flex; gap: 10px; margin-top: 10px; }
+.study-btns .btn { flex: 1; }
 </style>

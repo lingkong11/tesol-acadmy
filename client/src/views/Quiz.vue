@@ -1,255 +1,334 @@
 <template>
   <div class="page-wrap">
-    <div class="quiz-container">
+    <div class="quiz-page">
       <!-- Header -->
       <div class="quiz-header">
-        <div class="quiz-back" @click="router.push('/my-courses')">← 返回我的课程</div>
-        <div class="quiz-title">{{ courseTitle }}</div>
-        <div class="quiz-stats">
-          <span class="stat-item">已答: {{ questionStore.totalAnswered }}</span>
-          <span class="stat-item correct">正确: {{ questionStore.correctCount }}</span>
-          <span class="stat-item">正确率: {{ questionStore.correctRate }}%</span>
+        <div class="quiz-back" @click="router.push('/my-courses')">← 退出测验</div>
+        <div class="quiz-timer" v-if="mode === 'exam'">
+          ⏱️ {{ formatTime(timeLeft) }}
+        </div>
+        <div class="quiz-title">{{ mode === 'exam' ? '模拟考试' : '章节练习' }}</div>
+      </div>
+
+      <!-- Quiz Content -->
+      <div class="quiz-content" v-if="questions.length">
+        <!-- Progress -->
+        <div class="quiz-progress">
+          <div class="progress-track">
+            <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+          </div>
+          <span class="progress-text">{{ answeredCount }}/{{ questions.length }}</span>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-card">
+          <div class="q-header">
+            <span class="q-number">第 {{ currentIndex + 1 }} 题</span>
+            <span class="q-type">{{ typeText }}</span>
+            <span class="q-score">{{ question.score }}分</span>
+          </div>
+
+          <div class="q-body">{{ question.content }}</div>
+
+          <!-- Options -->
+          <div class="q-options" v-if="question.type === 'CHOICE' || question.type === 'TRUE_FALSE'">
+            <div 
+              class="option" 
+              v-for="opt in options" 
+              :key="opt.key"
+              :class="{ selected: answers[question.id] === opt.key }"
+              @click="selectAnswer(opt.key)"
+            >
+              <span class="opt-marker">{{ opt.key }}</span>
+              <span class="opt-text">{{ opt.text }}</span>
+            </div>
+          </div>
+
+          <!-- Essay Input -->
+          <div class="q-essay" v-if="question.type === 'ESSAY'">
+            <textarea 
+              v-model="essayAnswers[question.id]" 
+              class="essay-input" 
+              placeholder="请输入你的答案..."
+              @input="autoResize"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="quiz-nav">
+          <button class="btn btn-o" @click="prevQuestion" :disabled="currentIndex === 0">
+            上一题
+          </button>
+          
+          <div class="question-dots">
+            <span 
+              class="dot" 
+              v-for="(q, idx) in questions" 
+              :key="q.id"
+              :class="{ active: idx === currentIndex, answered: answers[q.id] || essayAnswers[q.id] }"
+              @click="goToQuestion(idx)"
+            ></span>
+          </div>
+
+          <button class="btn btn-p" v-if="currentIndex < questions.length - 1" @click="nextQuestion">
+            下一题
+          </button>
+          <button class="btn btn-p" v-else @click="submitQuiz">
+            提交测验
+          </button>
         </div>
       </div>
 
       <!-- Loading -->
-      <div v-if="loading" class="quiz-loading">
+      <div class="quiz-loading" v-else>
         <div class="spinner"></div>
-        <p>加载题目中...</p>
+        <p>正在加载题目...</p>
       </div>
 
-      <!-- No Questions -->
-      <div v-else-if="questionStore.questions.length === 0" class="quiz-empty">
-        <p>暂无练习题</p>
-        <button class="btn btn-p" @click="router.push('/my-courses')">返回课程</button>
-      </div>
+      <!-- Result Modal -->
+      <div class="result-modal" v-if="showResult">
+        <div class="modal-content">
+          <div class="result-icon">{{ score >= 60 ? '🎉' : '📚' }}</div>
+          <h2>{{ score >= 60 ? '测验通过!' : '再接再厉' }}</h2>
+          
+          <div class="result-stats">
+            <div class="stat-item">
+              <span class="stat-value">{{ score }}</span>
+              <span class="stat-label">得分</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ correctCount }}</span>
+              <span class="stat-label">正确题数</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ questions.length }}</span>
+              <span class="stat-label">总题数</span>
+            </div>
+          </div>
 
-      <!-- Question Card -->
-      <div v-else class="question-card">
-        <div class="q-meta">
-          <span class="q-type">{{ currentQuestion?.type === 'CHOICE' ? '选择题' : currentQuestion?.type === 'TRUE_FALSE' ? '判断题' : '简答题' }}</span>
-          <span class="q-difficulty">难度: {{ '★'.repeat(currentQuestion?.difficulty || 1) }}</span>
-        </div>
-
-        <div class="q-content">{{ currentQuestion?.question }}</div>
-
-        <!-- 选择题/判断题选项 -->
-        <div v-if="currentQuestion?.type !== 'ESSAY'" class="q-options">
-          <div 
-            v-for="(opt, idx) in currentQuestion?.options" 
-            :key="idx"
-            class="option-item"
-            :class="{ 
-              selected: selectedAnswer === opt,
-              correct: showResult && opt === currentQuestion?.answer,
-              wrong: showResult && selectedAnswer === opt && selectedAnswer !== currentQuestion?.answer
-            }"
-            @click="selectOption(opt)"
-          >
-            <span class="opt-letter">{{ String.fromCharCode(65 + idx) }}</span>
-            <span class="opt-text">{{ opt }}</span>
-            <span v-if="showResult && opt === currentQuestion?.answer" class="opt-icon">✓</span>
-            <span v-if="showResult && selectedAnswer === opt && selectedAnswer !== currentQuestion?.answer" class="opt-icon">✗</span>
+          <div class="result-actions">
+            <button class="btn btn-o" @click="retryQuiz">重新测验</button>
+            <button class="btn btn-p" @click="goBack">返回课程</button>
           </div>
         </div>
-
-        <!-- 简答题输入 -->
-        <div v-else class="q-essay">
-          <textarea 
-            v-model="essayAnswer" 
-            class="essay-input" 
-            placeholder="请输入你的答案..."
-            :disabled="showResult"
-          ></textarea>
-        </div>
-
-        <!-- 操作按钮 -->
-        <div class="q-actions">
-          <button 
-            class="btn btn-o" 
-            :disabled="!selectedAnswer && !essayAnswer"
-            @click="submitAnswer"
-          >
-            {{ showResult ? '下一题' : '提交答案' }}
-          </button>
-        </div>
-
-        <!-- 结果解释 -->
-        <div v-if="showResult" class="q-result" :class="{ correct: lastResult?.isCorrect }">
-          <div class="result-header">
-            <span v-if="lastResult?.isCorrect" class="result-badge correct">回答正确 ✓</span>
-            <span v-else class="result-badge wrong">回答错误 ✗</span>
-          </div>
-          <div class="result-explain">
-            <strong>正确答案:</strong> {{ lastResult?.correctAnswer }}
-          </div>
-          <div v-if="lastResult?.explanation" class="result-explanation">
-            <strong>解析:</strong> {{ lastResult?.explanation }}
-          </div>
-        </div>
-      </div>
-
-      <!-- 题目进度 -->
-      <div class="quiz-progress">
-        <div 
-          v-for="(q, idx) in questionStore.questions" 
-          :key="q.id"
-          class="progress-dot"
-          :class="{ 
-            current: idx === currentIndex,
-            answered: questionStore.answers[q.id],
-            correct: questionStore.answers[q.id]?.isCorrect
-          }"
-          @click="goToQuestion(idx)"
-        ></div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuestionStore } from '@/stores/index'
+import { useAuthStore } from '@/stores/index'
 
 const route = useRoute()
 const router = useRouter()
 const questionStore = useQuestionStore()
+const authStore = useAuthStore()
 
-const courseId = computed(() => route.params.courseId as string)
-const courseTitle = computed(() => route.query.title as string || '练习题')
+const courseId = route.params.courseId as string
+const mode = route.query.mode as string || 'practice'
 
-const loading = ref(false)
+// State
+const questions = ref<any[]>([])
 const currentIndex = ref(0)
-const selectedAnswer = ref('')
-const essayAnswer = ref('')
+const answers = ref<Record<string, string>>({})
+const essayAnswers = ref<Record<string, string>>({})
 const showResult = ref(false)
-const lastResult = ref<any>(null)
+const score = ref(0)
+const correctCount = ref(0)
+const timeLeft = ref(0)
+let timer: ReturnType<typeof setInterval> | null = null
 
-const currentQuestion = computed(() => questionStore.questions[currentIndex.value])
-
+// Load questions
 async function loadQuestions() {
-  loading.value = true
   try {
-    await questionStore.fetchQuestions(courseId.value)
-  } catch (e) {
-    console.error('Failed to load questions:', e)
-  } finally {
-    loading.value = false
-  }
-}
-
-async function submitAnswer() {
-  if (showResult.value) {
-    // 下一题
-    if (currentIndex.value < questionStore.questions.length - 1) {
-      currentIndex.value++
-      selectedAnswer.value = ''
-      essayAnswer.value = ''
-      showResult.value = false
-      lastResult.value = null
+    if (mode === 'exam') {
+      // Exam mode: random questions
+      await questionStore.getRandomQuestions(courseId, 10)
     } else {
-      // 已完成所有题目
-      router.push('/my-courses')
+      // Practice mode: all questions
+      await questionStore.fetchQuestions(courseId)
     }
-    return
+    questions.value = questionStore.questions
+    
+    if (mode === 'exam' && questions.value.length) {
+      timeLeft.value = 30 * 60 // 30 minutes
+      startTimer()
+    }
+  } catch (e: any) {
+    if (e.response?.status === 401) {
+      window.dispatchEvent(new CustomEvent('open-auth-modal', { detail: 'login' }))
+    }
   }
-
-  const answer = currentQuestion.value.type === 'ESSAY' ? essayAnswer.value : selectedAnswer.value
-  if (!answer) return
-
-  const result = await questionStore.submitAnswer(currentQuestion.value.id, answer)
-  lastResult.value = result
-  showResult.value = true
 }
 
-function selectOption(opt: string) {
-  if (showResult.value) return
-  selectedAnswer.value = opt
+// Computed
+const question = computed(() => questions.value[currentIndex.value] || {})
+const options = computed(() => {
+  if (!question.value.options) return []
+  try {
+    return JSON.parse(question.value.options).map((text: string, idx: number) => ({
+      key: String.fromCharCode(65 + idx),
+      text
+    }))
+  } catch { return [] }
+})
+const typeText = computed(() => {
+  const map: Record<string, string> = { CHOICE: '单选题', TRUE_FALSE: '判断题', ESSAY: '简答题' }
+  return map[question.value.type] || '练习'
+})
+const progressPercent = computed(() => ((currentIndex.value + 1) / questions.value.length) * 100)
+const answeredCount = computed(() => Object.keys(answers.value).length + Object.keys(essayAnswers.value).length)
+
+// Actions
+function selectAnswer(key: string) {
+  answers.value[question.value.id] = key
+}
+
+function nextQuestion() {
+  if (currentIndex.value < questions.value.length - 1) {
+    currentIndex.value++
+  }
+}
+
+function prevQuestion() {
+  if (currentIndex.value > 0) {
+    currentIndex.value--
+  }
 }
 
 function goToQuestion(idx: number) {
   currentIndex.value = idx
-  selectedAnswer.value = ''
-  essayAnswer.value = ''
+}
+
+function autoResize(e: Event) {
+  const el = e.target as HTMLTextAreaElement
+  el.style.height = 'auto'
+  el.style.height = Math.min(el.scrollHeight, 200) + 'px'
+}
+
+function formatTime(seconds: number) {
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+  return `${m}:${String(s).padStart(2, '0')}`
+}
+
+function startTimer() {
+  timer = setInterval(() => {
+    if (timeLeft.value > 0) {
+      timeLeft.value--
+    } else {
+      submitQuiz()
+    }
+  }, 1000)
+}
+
+async function submitQuiz() {
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+
+  // Calculate score
+  let correct = 0
+  for (const q of questions.value) {
+    const userAnswer = q.type === 'ESSAY' ? essayAnswers[q.id] : answers[q.id]
+    if (userAnswer?.toUpperCase() === q.answer.toUpperCase()) {
+      correct++
+    }
+  }
+  
+  correctCount.value = correct
+  score.value = Math.round((correct / questions.value.length) * 100)
+  showResult.value = true
+}
+
+function retryQuiz() {
+  answers.value = {}
+  essayAnswers.value = {}
+  currentIndex.value = 0
   showResult.value = false
-  lastResult.value = null
+  score.value = 0
+  correctCount.value = 0
+  
+  if (mode === 'exam') {
+    loadQuestions()
+  }
+}
+
+function goBack() {
+  router.push('/my-courses')
 }
 
 onMounted(() => {
-  loadQuestions()
+  if (authStore.isLoggedIn) {
+    loadQuestions()
+  } else {
+    window.dispatchEvent(new CustomEvent('open-auth-modal', { detail: 'login' }))
+  }
+})
+
+onUnmounted(() => {
+  if (timer) clearInterval(timer)
 })
 </script>
 
 <style scoped>
-.page-wrap { padding-top: 68px; min-height: 100vh; background: #F7F9FC; }
-.quiz-container { max-width: 800px; margin: 0 auto; padding: 24px; }
+.page-wrap { padding-top: 68px; }
+.quiz-page { max-width: 800px; margin: 0 auto; padding: 20px; }
 
-.quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .quiz-back { color: #1E3A5F; font-size: 14px; cursor: pointer; }
-.quiz-title { font-size: 18px; font-weight: 600; color: #1A202C; }
-.quiz-stats { display: flex; gap: 16px; }
-.stat-item { font-size: 13px; color: #718096; }
-.stat-item.correct { color: #22A06B; }
+.quiz-timer { font-size: 16px; font-weight: 600; color: #E87722; }
+.quiz-title { font-size: 18px; font-weight: 600; }
 
-.quiz-loading { text-align: center; padding: 60px; }
+.quiz-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.progress-track { flex: 1; height: 6px; background: #E2E8F0; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #1E3A5F, #E87722); transition: width .3s; }
+.progress-text { font-size: 14px; color: #718096; }
+
+.question-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.q-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.q-number { font-size: 14px; font-weight: 600; color: #1E3A5F; }
+.q-type { font-size: 12px; color: #718096; background: #F7F9FC; padding: 4px 10px; border-radius: 12px; }
+.q-score { font-size: 12px; color: #E87722; margin-left: auto; }
+.q-body { font-size: 16px; color: #1A202C; line-height: 1.7; margin-bottom: 20px; }
+
+.q-options { display: flex; flex-direction: column; gap: 10px; }
+.option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 2px solid #E2E8F0; border-radius: 10px; cursor: pointer; transition: all .2s; }
+.option:hover { border-color: #1E3A5F; }
+.option.selected { border-color: #1E3A5F; background: rgba(30,58,95,.05); }
+.opt-marker { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: #F7F9FC; border-radius: 6px; font-weight: 600; font-size: 13px; color: #718096; }
+.option.selected .opt-marker { background: #1E3A5F; color: #fff; }
+.opt-text { flex: 1; font-size: 14px; color: #2D3748; }
+
+.essay-input { width: 100%; min-height: 100px; padding: 14px; border: 2px solid #E2E8F0; border-radius: 10px; font-size: 14px; resize: none; font-family: inherit; }
+.essay-input:focus { border-color: #1E3A5F; outline: none; }
+
+.quiz-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
+.question-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #E2E8F0; cursor: pointer; transition: all .2s; }
+.dot.active { background: #1E3A5F; transform: scale(1.2); }
+.dot.answered { background: #22A06B; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 28px; font-size: 14px; font-weight: 600; border-radius: 10px; transition: all .3s; white-space: nowrap; cursor: pointer; border: none; }
+.btn-o { border: 1.5px solid #E2E8F0; color: #4A5568; background: #fff; }
+.btn-p { background: linear-gradient(135deg, #1E3A5F, #2D5A8A); color: #fff; }
+
+.quiz-loading { text-align: center; padding: 60px 20px; }
 .spinner { width: 40px; height: 40px; border: 3px solid #E2E8F0; border-top-color: #1E3A5F; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.quiz-empty { text-align: center; padding: 60px; color: #718096; }
-.quiz-empty .btn { margin-top: 16px; }
-
-/* Question Card */
-.question-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-.q-meta { display: flex; justify-content: space-between; margin-bottom: 16px; }
-.q-type { font-size: 12px; color: #1E3A5F; background: rgba(30,58,95,.08); padding: 4px 12px; border-radius: 4px; }
-.q-difficulty { font-size: 12px; color: #F6AD55; }
-
-.q-content { font-size: 16px; color: #1A202C; line-height: 1.7; margin-bottom: 24px; font-weight: 500; }
-
-/* Options */
-.q-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
-.option-item { display: flex; align-items: center; padding: 14px 16px; border: 2px solid #E2E8F0; border-radius: 12px; cursor: pointer; transition: all .2s; }
-.option-item:hover:not(.correct):not(.wrong) { border-color: #1E3A5F; background: #F7F9FC; }
-.option-item.selected { border-color: #1E3A5F; background: rgba(30,58,95,.05); }
-.option-item.correct { border-color: #22A06B; background: rgba(34,160,107,.08); }
-.option-item.wrong { border-color: #E53E3E; background: rgba(229,62,62,.08); }
-.opt-letter { width: 28px; height: 28px; background: #F7F9FC; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #718096; margin-right: 12px; }
-.option-item.selected .opt-letter { background: #1E3A5F; color: #fff; }
-.opt-text { flex: 1; font-size: 14px; color: #2D3748; }
-.opt-icon { font-size: 16px; font-weight: 600; }
-.option-item.correct .opt-icon { color: #22A06B; }
-.option-item.wrong .opt-icon { color: #E53E3E; }
-
-/* Essay */
-.q-essay { margin-bottom: 24px; }
-.essay-input { width: 100%; min-height: 120px; padding: 14px; border: 2px solid #E2E8F0; border-radius: 12px; font-size: 14px; resize: vertical; font-family: inherit; line-height: 1.6; }
-.essay-input:focus { border-color: #1E3A5F; outline: none; }
-.essay-input:disabled { background: #F7F9FC; color: #718096; }
-
-/* Actions */
-.q-actions { display: flex; justify-content: center; margin-bottom: 20px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 32px; font-size: 14px; font-weight: 600; border-radius: 10px; transition: all .3s; cursor: pointer; border: none; }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-o { border: 2px solid #E2E8F0; color: #4A5568; background: #fff; }
-.btn-o:hover:not(:disabled) { border-color: #1E3A5F; color: #1E3A5F; }
-.btn-p { background: linear-gradient(135deg, #1E3A5F, #2D5A8A); color: #fff; }
-
-/* Result */
-.q-result { padding: 16px; border-radius: 12px; margin-top: 20px; }
-.q-result.correct { background: rgba(34,160,107,.08); border: 1px solid rgba(34,160,107,.2); }
-.q-result:not(.correct) { background: rgba(229,62,62,.08); border: 1px solid rgba(229,62,62,.2); }
-.result-header { margin-bottom: 12px; }
-.result-badge { font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 6px; }
-.result-badge.correct { background: #22A06B; color: #fff; }
-.result-badge.wrong { background: #E53E3E; color: #fff; }
-.result-explain, .result-explanation { font-size: 14px; color: #4A5568; line-height: 1.6; margin-bottom: 8px; }
-.result-explanation { color: #718096; }
-
-/* Progress */
-.quiz-progress { display: flex; justify-content: center; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
-.progress-dot { width: 12px; height: 12px; border-radius: 50%; background: #E2E8F0; cursor: pointer; transition: all .2s; }
-.progress-dot.current { transform: scale(1.3); border: 2px solid #1E3A5F; }
-.progress-dot.answered { background: #718096; }
-.progress-dot.correct { background: #22A06B; }
+.result-modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal-content { background: #fff; border-radius: 20px; padding: 32px; max-width: 400px; text-align: center; }
+.result-icon { font-size: 64px; margin-bottom: 16px; }
+.result-modal h2 { margin-bottom: 24px; color: #1A202C; }
+.result-stats { display: flex; justify-content: space-around; margin-bottom: 24px; }
+.stat-item { display: flex; flex-direction: column; gap: 4px; }
+.stat-value { font-size: 24px; font-weight: 700; color: #1E3A5F; }
+.stat-label { font-size: 12px; color: #718096; }
+.result-actions { display: flex; gap: 12px; justify-content: center; }
 </style>

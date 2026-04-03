@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+﻿import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
 
@@ -10,6 +10,7 @@ export default defineConfig({
     }
   },
   server: {
+    port: 3002,
     port: 3000,
     proxy: {
       '/api': {
