@@ -1,0 +1,63 @@
+﻿{
+    "Time":  "2026-04-04 14:35:28",
+    "Pass":  14,
+    "Total":  14,
+    "Results":  [
+                    {
+                        "Name":  "前端首页",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "课程列表",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "课程详情",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "用户信息",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "我的课程",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "订单列表",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "笔记列表",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "题库列表",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "错题本",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "支付创建",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "管理-Dashboard",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "管理-用户",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "管理-课程",
+                        "Status":  "✅ PASS"
+                    },
+                    {
+                        "Name":  "管理-订单",
+                        "Status":  "✅ PASS"
+                    }
+                ]
+}
