@@ -164,16 +164,8 @@ async function handleBuy() {
     window.dispatchEvent(new CustomEvent('open-auth-modal', { detail: 'login' }))
     return
   }
-  loading.value = true
-  try {
-    await orderStore.createOrder(course.value.id)
-    // 直接标记为已支付（MVP阶段简化）
-    router.push('/orders')
-  } catch (e: any) {
-    alert(e.response?.data?.message || '购买失败')
-  } finally {
-    loading.value = false
-  }
+  // 跳转到结账页面
+  router.push(`/checkout/${course.value.id}`)
 }
 
 onMounted(async () => {

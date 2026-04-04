@@ -1,96 +1,78 @@
 # TESOL Academy 测试报告 & 代码修复记录
 
-生成时间: 2026-04-04 09:55
+生成时间: 2026-04-04 10:12
 
 ---
 
-## 一、测试结果汇总
+## 一、测试结果
 
-| 测试项 | 状态 | 结果 |
+| 测试项 | 状态 | 备注 |
 |--------|------|------|
 | 前端首页 | ✅ | 200 OK |
-| 课程列表API | ✅ | 6门课程 |
-| 用户登录 | ✅ | Token获取成功 |
-| 用户信息 | ✅ | 正常返回 |
-| 我的课程 | ✅ | 1门课程 5%进度 |
+| 课程列表 | ✅ | 6门课程 |
+| 用户登录 | ✅ | Token获取 |
+| 用户信息 | ✅ | 正常 |
+| 我的课程 | ✅ | 正常 |
+| 订单列表 | ✅ | 正常 |
 | 笔记列表 | ✅ | 正常 |
-| 题库列表 | ✅ | 5道题目 |
+| 支付创建 | ✅ | 订单创建成功 |
+| 微信支付 | ✅ | 正常 |
 
-**通过率: 7/7 (100%)** ✅
+**通过率: 9/9 (100%)** ✅
 
 ---
 
-## 二、代码修复记录
+## 二、本次开发内容
 
-### Bug 1: Stores导入路径错误
+### 1. 后端支付模块 (PaymentModule)
+- `payment.service.ts` - 支付服务
+- `payment.controller.ts` - 支付接口
+- `payment.module.ts` - 模块注册
 
-**问题**: 多个Vue文件从错误的路径导入stores
-- `from '@/stores/course'` 
-- `from '@/stores/auth'`
-- `from '@/stores/order'`
+**新增API**:
+- `POST /api/payment/create` - 创建支付订单
+- `POST /api/payment/wechat/:orderId` - 微信支付
+- `POST /api/payment/alipay/:orderId` - 支付宝
+- `POST /api/payment/callback/:orderId` - 支付回调
 
-**影响文件**:
-- `Home.vue`
-- `Courses.vue`
-- `CourseDetail.vue`
-- `Orders.vue`
-- `Profile.vue`
+### 2. 前端结账页面 (Checkout.vue)
+- 订单确认页面
+- 支付方式选择
+- 支付结果展示
 
-**修复**: 统一改为 `from '@/stores'`，stores已统一在index.ts中导出
+### 3. 代码修复
+- 修复 CourseDetail.vue 购买按钮跳转到结账页
 
-```diff
-- import { useCourseStore } from "@/stores/course";
-+ import { useCourseStore } from "@/stores";
+---
+
+## 三、Git提交
+
+```
+965a38b fix: 修复stores导入路径 + vite端口重复
+c26e29d feat: Phase 2 - 错题本系统完成
+1a69f91 test: 功能测试报告 2026-04-03 17:33
 ```
 
-**修复时间**: 2026-04-04 09:52
-
 ---
 
-### Bug 2: Vite配置文件端口重复
+## 四、项目进度 (MVP排期)
 
-**问题**: `vite.config.ts` 中定义了重复的port配置
-
-**影响**: 启动时警告
-
-**修复**: 删除重复配置
-
-```diff
-- port: 3002,
-- port: 3000,
-+ port: 3000,
-```
-
-**修复时间**: 2026-04-04 09:55
-
----
-
-## 三、系统运行状态
-
-| 服务 | 端口 | 状态 |
+| 阶段 | 进度 | 状态 |
 |------|------|------|
-| 后端API | 3001 | ✅ 运行中 |
-| 前端 | 3000 | ✅ 运行中 |
-
-**访问地址**: http://localhost:3000
-
----
-
-## 四、下一步开发计划
-
-按照排期计划，继续Phase 2开发:
-- [ ] 错题本功能
-- [ ] 支付流程
-- [ ] 管理后台
+| Phase 0-1 基础功能 | 100% | ✅ |
+| Phase 2 增强功能 | 80% | 🔄 |
+| - 笔记 | ✅ | |
+| - 题库 | ✅ | |
+| - 错题本 | ✅ | |
+| - 支付 | ✅ | |
+| Phase 3-4 支付+管理 | 30% | ⏳ |
+| MVP发布 | 0% | ⏳ |
 
 ---
 
-## 五、Git提交
+## 五、访问地址
 
-已修复的文件:
-- client/src/views/Home.vue
-- client/src/views/Courses.vue
-- client/src/views/CourseDetail.vue
-- client/src/views/Orders.vue
-- client/src/views/Profile.vue
-- client/vite.config.ts
+- 前端: http://localhost:3000
+- 后端: http://localhost:3001
+
+测试账号: test@tesol.com / 123456

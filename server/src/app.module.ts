@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
+import { PaymentModule } from './payment/payment.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
@@ -20,6 +21,7 @@ import { WrongQuestionModule } from './wrong-question/wrong-question.module';
     NoteModule,
     QuestionModule,
     WrongQuestionModule,
+    PaymentModule,
   ],
 })
 export class AppModule {}
