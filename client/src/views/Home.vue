@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="home">
     <!-- Hero -->
     <section class="hero">
@@ -207,7 +207,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useCourseStore } from '@/stores/course'
+import { useCourseStore } from '@/stores'
 
 const router = useRouter()
 const courseStore = useCourseStore()

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="page-wrap">
     <div class="pg-hd">
       <div class="pg-inner">
@@ -57,7 +57,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useCourseStore } from '@/stores/course'
+import { useCourseStore } from '@/stores'
 
 const router = useRouter()
 const courseStore = useCourseStore()

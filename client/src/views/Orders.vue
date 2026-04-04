@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="page-wrap">
     <div class="orders">
       <div class="orders-top">
@@ -79,7 +79,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useOrderStore } from '@/stores/order'
+import { useOrderStore } from '@/stores'
 
 const router = useRouter()
 const orderStore = useOrderStore()

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="page-wrap">
     <div class="pg-hd">
       <div class="pg-inner">
@@ -125,9 +125,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useCourseStore } from '@/stores/course'
-import { useAuthStore } from '@/stores/auth'
-import { useOrderStore } from '@/stores/order'
+import { useCourseStore } from '@/stores'
+import { useAuthStore } from '@/stores'
+import { useOrderStore } from '@/stores'
 
 const route = useRoute()
 const router = useRouter()

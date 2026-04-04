@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="page-wrap">
     <div class="profile">
       <div class="prof-card">
@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@/stores'
 
 const router = useRouter()
 const auth = useAuthStore()
