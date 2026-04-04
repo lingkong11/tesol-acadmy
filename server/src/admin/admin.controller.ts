@@ -41,4 +41,7 @@ export class AdminController {
 
   @Post("questions")
   async createQuestion(@Body() data: any) { return this.adminService.createQuestion(data) }
+
+  @Delete("questions/:id")
+  async deleteQuestion(@Param("id") id: string) { return this.adminService.deleteQuestion(id) }
 }

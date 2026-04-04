@@ -63,4 +63,5 @@ export class AdminService {
   }
 
   async createQuestion(data: any) { return this.prisma.question.create({ data }); }
+  async deleteQuestion(id: string) { return this.prisma.question.delete({ where: { id } }); }
 }
