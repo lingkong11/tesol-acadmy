@@ -18,6 +18,7 @@
           <button class="btn btn-p" @click="showModal('register')">注册</button>
         </template>
         <template v-else>
+          <RouterLink to="/admin" class="nav-link admin-link" title="管理后台">⚙️</RouterLink>
           <RouterLink to="/profile" class="btn btn-g">{{ auth.user?.nickname || auth.user?.email }}</RouterLink>
           <button class="btn btn-o btn-sm" @click="logout">退出</button>
         </template>
@@ -100,6 +101,7 @@ function logout() {
 }
 .nav-link:hover { color: #1E3A5F; background: rgba(30,58,95,.06); }
 .nav-link.active { color: #1E3A5F; background: rgba(30,58,95,.07); font-weight: 600; }
+.admin-link { font-size: 18px; padding: 9px 10px; }
 
 .nav-actions { display: flex; gap: 10px; align-items: center; }
 

@@ -90,7 +90,17 @@ async function handlePay() {
     // 模拟支付成功（实际应该跳转第三方）
     if (payResult.value.success) {
       setTimeout(() => {
-        router.push('/my-courses')
+        router.push({
+          path: '/payment/result',
+          query: {
+            status: 'success',
+            courseId,
+            orderId: payResult.value.orderId,
+            amount: course.value?.price,
+            method: paymentMethod.value,
+            title: course.value?.title
+          }
+        })
       }, 2000)
     }
   } catch (e: any) {

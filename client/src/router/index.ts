@@ -12,7 +12,10 @@ const router = createRouter({
     { path: '/practice/:courseId', name: 'Practice', component: () => import('@/views/Practice.vue') },
     { path: '/profile', name: 'Profile', component: () => import('@/views/Profile.vue') },
     { path: '/orders', name: 'Orders', component: () => import('@/views/Orders.vue') },
-    { path: '/quiz/:courseId', name: 'Quiz', component: () => import('@/views/Quiz.vue') }
+    { path: '/quiz/:courseId', name: 'Quiz', component: () => import('@/views/Quiz.vue') },
+    { path: '/register', name: 'Register', component: () => import('@/views/Register.vue') },
+    { path: '/payment/result', name: 'PaymentResult', component: () => import('@/views/PaymentResult.vue') },
+    { path: '/admin', name: 'AdminDashboard', component: () => import('@/views/AdminDashboard.vue') }
   ]
 })
 
